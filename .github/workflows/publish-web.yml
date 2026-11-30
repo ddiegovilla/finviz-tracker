@@ -2,6 +2,11 @@ name: Scan and publish website
 
 on:
   workflow_dispatch:
+    inputs:
+      skip_scan:
+        description: Publish a verified scan already committed from the local maintenance task
+        type: boolean
+        default: false
   schedule:
     - cron: "30 16 * * *"
       timezone: "America/Monterrey"
@@ -19,7 +24,7 @@ jobs:
   scan-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -41,9 +46,11 @@ jobs:
         run: |
           python -m pytest -q
           node --test tests/test_frontend.mjs
+          node --test tests/test_deploy_pages.cjs
 
       - name: Run scan with bounded retries
         id: scan
+        if: inputs.skip_scan != true
         shell: bash
         run: |
           mkdir -p web-data
@@ -85,23 +92,25 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload website
+        id: upload
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - name: Deploy website
         id: deployment
-        continue-on-error: true
-        uses: actions/deploy-pages@v5
-
-      - name: Retry transient Pages deployment failure
-        id: deployment_retry
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/github-script@v8
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            await require('./scripts/deploy_pages.cjs')({
+              github, context, core, artifactId: process.env.PAGES_ARTIFACT_ID
+            });
 
       - name: Verify live website and scan freshness
         env:
-          SITE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           expected_run=$(python -c 'import json; b=json.load(open("site/site-data.json")); print(b["overviews"][b["latest_date"]]["snapshot"]["run"]["id"])')
           for attempt in 1 2 3; do
@@ -113,7 +122,7 @@ jobs:
           exit 1
 
       - name: Fail if all scan attempts were incomplete
-        if: steps.scan.outputs.complete != '1'
+        if: inputs.skip_scan != true && steps.scan.outputs.complete != '1'
         run: |
           echo "::error::Finviz scan failed. Saved observations remain available, but today's scan is not healthy."
           exit 1

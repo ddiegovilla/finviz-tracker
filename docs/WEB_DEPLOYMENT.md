@@ -20,11 +20,11 @@ The included schedule runs every day at 4:30 PM in `America/Monterrey`. Edit `.g
 - Refresh data and automatic refresh fetch the published data again, so an open page can receive a new deployment.
 - Each successful workflow commits only the SQLite history database. Generated debug pages and the deployable `site/` directory are not committed.
 - For an immediate update, use **Actions → Scan and publish website → Run workflow**. No visitor needs to reinstall anything.
-- Every run executes the Python and frontend tests and opens the dashboard in Chromium before publication. After deployment it verifies the real URL, search, ticker history, sorting, refresh, mobile overflow, today's complete scan and the expected run ID. Exhausted scan retries fail the workflow even when older saved results remain available. Failure diagnostics are kept for seven days. A transient Pages deployment failure gets one retry.
+- Every run executes the Python and frontend tests and opens the dashboard in Chromium before publication. After deployment it verifies the real URL, search, ticker history, sorting, refresh, mobile overflow, today's complete scan and the expected run ID. Exhausted scan retries fail the workflow even when older saved results remain available. Failure diagnostics are kept for seven days. Deployment uses the exact ID returned by the upload step, avoiding GitHub's inconsistent artifact-listing service.
 
 ## Daily checks and Codex repairs on this Mac
 
-`scripts/daily_maintenance.py` runs a real seven-filter scan in an isolated copy of the history, tests the local app in Chrome, and checks the published website. It uses a process lock to prevent overlapping runs. A failed check starts one Codex CLI repair attempt using automatic approval review and existing permission boundaries, then reruns the checks. It does not replace desktop history. It pulls remote changes only when the checkout is clean.
+`scripts/daily_maintenance.py` runs a real seven-filter scan in an isolated copy of the history and tests the local app in Chrome. After those checks pass, it appends the verified snapshot to the latest shared history, preserving existing runs, commits only the database, and publishes with the workflow's `skip_scan=true` input. This recovers daily updates when Finviz rejects GitHub-hosted runners with HTTP 403. It waits for publication and checks the real URL. It uses a process lock to prevent overlapping runs. A failed check starts one Codex CLI repair attempt using automatic approval review and existing permission boundaries, then reruns the checks. It does not replace desktop history. Pulling and automatic publication require a clean checkout so local work remains intact.
 
 Install or update the daily 5:15 PM local-time task with:
 
@@ -34,7 +34,7 @@ Install or update the daily 5:15 PM local-time task with:
 
 The LaunchAgent is `local.finviz.daily-maintenance`. The Mac must be on, the user must be logged in, and Codex CLI must remain authenticated. macOS runs a missed calendar task after sleep when it wakes; a powered-off Mac cannot perform repairs. The GitHub daily scan and browser verification run independently of this Mac. Repairs requiring unavailable permissions are reported instead of bypassing those permissions.
 
-Inspect `data/daily-health/verification.json`, `latest.log`, `repair-report.txt` and `scheduler-error.log` for results. Test without starting a repair agent using `.venv/bin/python scripts/daily_maintenance.py --check-only`. Unload the task with `launchctl bootout gui/$(id -u)/local.finviz.daily-maintenance`.
+Inspect `data/daily-health/verification.json`, `latest.log`, `repair-report.txt` and `scheduler-error.log` for results. Test without publishing or starting a repair agent using `.venv/bin/python scripts/daily_maintenance.py --check-only`. Unload the task with `launchctl bootout gui/$(id -u)/local.finviz.daily-maintenance`.
 
 ## Preview the static website locally
 

@@ -38,12 +38,13 @@ def browser_check(handler, script, log, *arguments):
             thread.join()
 
 
-def check(log):
+def check(log, publish=False):
     # Pull only when no user changes could be rebased or overwritten.
     if not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip():
         command(["git", "pull", "--rebase"], log)
     command([PYTHON, "-m", "pytest", "-q"], log)
     command(["node", "--test", "tests/test_frontend.mjs"], log)
+    command(["node", "--test", "tests/test_deploy_pages.cjs"], log)
     database = OUTPUT / "finviz_history.db"
     with sqlite3.connect((ROOT / "web-data/finviz_history.db").as_uri() + "?mode=ro", uri=True) as source:
         with sqlite3.connect(database) as destination:
@@ -63,6 +64,8 @@ def check(log):
     command([PYTHON, "-m", "src.static_site", "--db", database, "--output", static], log)
     browser_check(partial(SimpleHTTPRequestHandler, directory=str(static)), "scripts/check_static_site.py", log,
                   "--require-current", "--output", OUTPUT / "preview")
+    if publish:
+        command([PYTHON, "scripts/publish_local_scan.py", OUTPUT / "latest-scan.json"], log, timeout=1800)
     command([PYTHON, "scripts/check_static_site.py", "--url", SITE_URL,
              "--require-current", "--output", OUTPUT / "published"], log)
 
@@ -84,7 +87,7 @@ def main():
         with log_path.open("w") as log:
             try:
                 try:
-                    check(log)
+                    check(log, publish=not args.check_only)
                 except Exception as error:
                     report["initial_error"] = str(error)
                     log.write(f"\nHealth check failed: {error}\n")
@@ -98,7 +101,7 @@ def main():
                     prompt = (ROOT / "scripts/daily_maintenance_prompt.txt").read_text()
                     command([codex, "exec", "--approve-for-me", "-C", ROOT,
                              "-o", OUTPUT / "repair-report.txt", prompt], log, timeout=3600)
-                    check(log)
+                    check(log, publish=not args.check_only)
                 report["passed"] = True
             except Exception as error:
                 report["error"] = str(error)

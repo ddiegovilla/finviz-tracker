@@ -21,7 +21,8 @@ def parse_screener(html: str) -> ScreenerPage:
     # on the page can never turn a malformed response into a successful scan.
     total_element = soup.select_one(
         "#screener-total, #js-screener-body-empty .count-text, "
-        ".screener_results .fv-table_toolbar-count"
+        '.screener_results .fv-table_toolbar-count, '
+        '[data-testid="screener-results"] .fv-table_toolbar-count'
     )
     if total_element is None:
         raise ParseError("Missing screener result count; possible challenge or changed markup")
@@ -33,7 +34,10 @@ def parse_screener(html: str) -> ScreenerPage:
         raise ParseError(f"Unrecognized result count: {count_text!r}")
     total = int(count_match.group(1).replace(",", ""))
 
-    table = soup.select_one('table.screener_table, .screener_results [role="grid"]')
+    table = soup.select_one(
+        'table.screener_table, .screener_results [role="grid"], '
+        '[data-testid="screener-results"] [role="grid"][aria-label="Screener results"]'
+    )
     if table is None:
         if total == 0 and soup.select_one("#screener-content, #screener-table, #screener-views-table"):
             return ScreenerPage([], [], 0)

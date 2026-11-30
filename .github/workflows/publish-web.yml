@@ -3,7 +3,7 @@ name: Scan and publish website
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 16 * * 1-5"
+    - cron: "30 16 * * *"
       timezone: "America/Monterrey"
 
 permissions:
@@ -19,8 +19,9 @@ jobs:
   scan-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -32,9 +33,17 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install -r requirements-dev.txt -r requirements-browser.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Test application
+        run: |
+          python -m pytest -q
+          node --test tests/test_frontend.mjs
 
       - name: Run scan with bounded retries
+        id: scan
         shell: bash
         run: |
           mkdir -p web-data
@@ -49,9 +58,17 @@ jobs:
           if [ "${complete}" -ne 1 ]; then
             echo "::warning::All scan attempts were incomplete; the site will label unavailable filters."
           fi
+          echo "complete=${complete}" >> "$GITHUB_OUTPUT"
 
       - name: Build static website
         run: python -m src.static_site --db web-data/finviz_history.db --output site
+
+      - name: Verify dashboard in browser before publication
+        run: |
+          python -m http.server 8766 --directory site > /tmp/finviz-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          python scripts/check_static_site.py --output data/static-review/preview
 
       - name: Save scan history
         shell: bash
@@ -74,4 +91,40 @@ jobs:
 
       - name: Deploy website
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Retry transient Pages deployment failure
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Verify live website and scan freshness
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+        run: |
+          expected_run=$(python -c 'import json; b=json.load(open("site/site-data.json")); print(b["overviews"][b["latest_date"]]["snapshot"]["run"]["id"])')
+          for attempt in 1 2 3; do
+            if python scripts/check_static_site.py --url "$SITE_URL" --require-current --expected-run-id "$expected_run" --output data/static-review/live; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
+
+      - name: Fail if all scan attempts were incomplete
+        if: steps.scan.outputs.complete != '1'
+        run: |
+          echo "::error::Finviz scan failed. Saved observations remain available, but today's scan is not healthy."
+          exit 1
+
+      - name: Retain failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finviz-health-diagnostics
+          path: |
+            web-data/debug/
+            web-data/latest-scan.json
+            data/static-review/
+          retention-days: 7

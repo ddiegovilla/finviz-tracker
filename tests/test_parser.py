@@ -97,3 +97,19 @@ def test_malformed_grid_is_not_accepted(screener_grid_html, old, new):
 def test_grid_positive_count_without_rows_fails(screener_grid_html):
     with pytest.raises(ParseError, match="no stock rows"):
         parse_screener(screener_grid_html((), total=3))
+
+
+def test_november_grid_uses_results_testid_instead_of_css_class(screener_grid_html):
+    html = screener_grid_html(("TESTA", "TEST-B"), offset=21, total=70)
+    html = html.replace('class="fv-table screener_results"', 'data-testid="screener-results"')
+    html = html.replace('role="grid"', 'role="grid" aria-label="Screener results"')
+    page = parse_screener(html)
+    assert page.total == 70
+    assert page.row_numbers == [21, 22]
+    assert [stock.ticker for stock in page.stocks] == ["TESTA", "TEST-B"]
+
+
+def test_unrelated_grid_and_count_are_not_screener_results(screener_grid_html):
+    html = screener_grid_html().replace('class="fv-table screener_results"', 'class="fv-table"')
+    with pytest.raises(ParseError, match="result count"):
+        parse_screener(html)

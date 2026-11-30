@@ -1,0 +1,9 @@
+Revisa y repara Finviz Tracker. El usuario autorizó revisar diariamente la app, ejecutar un escaneo real y arreglar los fallos verificables, incluida la página publicada en https://ddiegovilla.github.io/finviz-tracker/.
+
+Lee data/daily-health/latest.log y verification.json si existe. Confirma el fallo actual antes de cambiar código. Revisa el último workflow de GitHub y sus registros. Si sólo falló un servicio externo, intenta una recuperación acotada y no alteres criterios de filtros ni inventes datos.
+
+Corrige la causa en este repositorio, preserva cualquier trabajo del usuario y todos los historiales SQLite. Mantén las comprobaciones estrictas de parámetros, paginación y datos completos. Añade una regresión cuando corresponda y ejecuta pytest, las pruebas de frontend y las comprobaciones de navegador pertinentes. Puedes ejecutar scripts/daily_maintenance.py --check-only para verificar de principio a fin; nunca ejecutes este script sin --check-only desde esta reparación, porque volvería a iniciarte.
+
+Si el arreglo requiere actualizar la página, guarda sólo tus cambios, sincroniza sin sobrescribir trabajo ajeno, haz commit/push y ejecuta publish-web.yml. Espera al despliegue y verifica la URL real con scripts/check_static_site.py --require-current. Si encuentras cambios locales ajenos que impidan publicar de forma segura, conserva la corrección y describe el impedimento. Respeta los permisos existentes y la revisión automática de aprobaciones; no los desactives. No envíes mensajes a otras personas ni hagas operaciones financieras.
+
+Devuelve un reporte breve en español: fallo, corrección, pruebas, estado del sitio y cualquier permiso o intervención que siga pendiente. Si no puedes completar la reparación, dilo expresamente.

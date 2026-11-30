@@ -9,7 +9,7 @@ The web version uses the same dashboard and scan logic as the desktop app. A sch
 3. Open **Actions → Scan and publish website → Run workflow** for the first scan and deployment.
 4. When the workflow finishes, its deployment step shows the public `github.io` address. Share that address with the other users.
 
-The included schedule runs every day at 4:30 PM in `America/Monterrey`. Edit `.github/workflows/publish-web.yml` if a different time is required. Scheduled jobs can start later than the exact requested minute when GitHub is busy.
+The included schedule runs every day at 7:00 AM in `America/Monterrey`. Edit `.github/workflows/publish-web.yml` if a different time is required. Scheduled jobs can start later than the exact requested minute when GitHub is busy.
 
 ## Important behavior
 
@@ -26,7 +26,7 @@ The included schedule runs every day at 4:30 PM in `America/Monterrey`. Edit `.g
 
 `scripts/daily_maintenance.py` runs a real seven-filter scan in an isolated copy of the history and tests the local app in Chrome. After those checks pass, it appends the verified snapshot to the latest shared history, preserving existing runs, commits only the database, and publishes with the workflow's `skip_scan=true` input. This recovers daily updates when Finviz rejects GitHub-hosted runners with HTTP 403. It waits for publication and checks the real URL. It uses a process lock to prevent overlapping runs. A failed check starts one Codex CLI repair attempt using automatic approval review and existing permission boundaries, then reruns the checks. It does not replace desktop history. Pulling and automatic publication require a clean checkout so local work remains intact.
 
-Install or update the daily 5:15 PM local-time task with:
+Install or update the daily 7:00 AM local-time task with:
 
 ```bash
 .venv/bin/python scripts/install_daily_maintenance.py

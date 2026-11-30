@@ -19,7 +19,7 @@ def main():
         "Label": LABEL,
         "ProgramArguments": [str(ROOT / ".venv/bin/python"), str(ROOT / "scripts/daily_maintenance.py")],
         "WorkingDirectory": str(ROOT),
-        "StartCalendarInterval": {"Hour": 17, "Minute": 15},
+        "StartCalendarInterval": {"Hour": 7, "Minute": 0},
         "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"},
         "StandardOutPath": str(output / "scheduler.log"),
         "StandardErrorPath": str(output / "scheduler-error.log"),
@@ -30,7 +30,7 @@ def main():
     subprocess.run(["launchctl", "bootout", service], capture_output=True)
     subprocess.run(["launchctl", "bootstrap", f"gui/{os.getuid()}", str(target)], check=True)
     subprocess.run(["launchctl", "print", service], check=True)
-    print(f"Installed daily maintenance at 17:15 local time: {target}")
+    print(f"Installed daily maintenance at 07:00 local time: {target}")
 
 
 if __name__ == "__main__":

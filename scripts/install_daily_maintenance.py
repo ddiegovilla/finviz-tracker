@@ -17,9 +17,11 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     config = {
         "Label": LABEL,
-        "ProgramArguments": [str(ROOT / ".venv/bin/python"), str(ROOT / "scripts/daily_maintenance.py")],
+        "ProgramArguments": [str(ROOT / ".venv/bin/python"), str(ROOT / "scripts/daily_maintenance.py"), "--if-needed"],
         "WorkingDirectory": str(ROOT),
         "StartCalendarInterval": {"Hour": 7, "Minute": 0},
+        "StartInterval": 3600,
+        "RunAtLoad": True,
         "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"},
         "StandardOutPath": str(output / "scheduler.log"),
         "StandardErrorPath": str(output / "scheduler-error.log"),
@@ -30,7 +32,7 @@ def main():
     subprocess.run(["launchctl", "bootout", service], capture_output=True)
     subprocess.run(["launchctl", "bootstrap", f"gui/{os.getuid()}", str(target)], check=True)
     subprocess.run(["launchctl", "print", service], check=True)
-    print(f"Installed daily maintenance at 07:00 local time: {target}")
+    print(f"Installed maintenance at 07:00, login and hourly, recovering only when needed: {target}")
 
 
 if __name__ == "__main__":

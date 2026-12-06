@@ -16,11 +16,13 @@ The included schedule runs every day at 7:00 AM in `America/Monterrey`. Edit `.g
 - GitHub Pages is public on the free plan. The published ticker/filter results and the public repository can be viewed by anyone with the URL.
 - GitHub Pages is static; it cannot run Python, contact Finviz, or open SQLite when somebody visits. The GitHub Action performs those jobs before publishing.
 - The workflow makes up to three bounded scan attempts. If Finviz remains unavailable, the website preserves the honest partial-scan warning instead of treating missing filters as zero.
+- Scheduled runs first inspect the latest saved attempt. If today's seven-filter scan is already complete, they publish that verified history without a redundant Finviz request. This prevents a later HTTP 403 from a GitHub runner from marking an otherwise healthy day as failed. Manual runs still collect fresh data unless `skip_scan=true` is selected.
 - The Latest view opens the newest date with a complete or partial saved scan. If newer attempts failed, it shows the saved date and a warning. Selecting a failed date explicitly still shows that no snapshot is available for that date.
 - Refresh data and automatic refresh fetch the published data again, so an open page can receive a new deployment.
 - Each successful workflow commits only the SQLite history database. Generated debug pages and the deployable `site/` directory are not committed.
 - For an immediate update, use **Actions → Scan and publish website → Run workflow**. No visitor needs to reinstall anything.
 - Every run executes the Python and frontend tests and opens the dashboard in Chromium before publication. After deployment it verifies the real URL, search, ticker history, sorting, refresh, mobile overflow, today's complete scan and the expected run ID. Exhausted scan retries fail the workflow even when older saved results remain available. Failure diagnostics are kept for seven days. Deployment uses the exact ID returned by the upload step, avoiding GitHub's inconsistent artifact-listing service.
+- Transient Pages deployment failures retry the same verified artifact up to three times. Content failures and cancellations still fail immediately.
 
 ## Daily checks and Codex repairs on this Mac
 
@@ -34,7 +36,15 @@ Install or update the daily 7:00 AM local-time task with:
 
 The LaunchAgent is `local.finviz.daily-maintenance`. The Mac must be on, the user must be logged in, and Codex CLI must remain authenticated. macOS runs a missed calendar task after sleep when it wakes; a powered-off Mac cannot perform repairs. The GitHub daily scan and browser verification run independently of this Mac. Repairs requiring unavailable permissions are reported instead of bypassing those permissions.
 
+The installed task also runs at login and every hour with `--if-needed`. Before 07:00 it waits for the normal collection time. After 07:00 it checks the live, uncached data and exercises the website in Chrome. Healthy days do not trigger another scan or agent. Missing/stale data, a failed attempt after an earlier complete scan, or persistent browser errors trigger full maintenance, publication and one Codex repair attempt if needed. Live browser verification retries transient failures three times. No unattended process can guarantee repair of every external outage or permission failure.
+
 Inspect `data/daily-health/verification.json`, `latest.log`, `repair-report.txt` and `scheduler-error.log` for results. Test without publishing or starting a repair agent using `.venv/bin/python scripts/daily_maintenance.py --check-only`. Unload the task with `launchctl bootout gui/$(id -u)/local.finviz.daily-maintenance`.
+
+Healthy hourly checks write `data/daily-health/monitor.json` and `monitor.log`; full recovery writes `verification.json`. The last completed recovery report can therefore predate the latest healthy monitor check.
+
+## Optional Dot supervision
+
+The local Codex monitor above is the installed repair mechanism. Dot is an optional coordinator; it is not configured by these scripts. A suggested recurring-task instruction is in `docs/DOT_MONITOR_PROMPT.txt`. Assign it in Dot with this computer connected, then confirm the saved schedule in Scheduled. See the official [Dot recurring-task documentation](https://learn.chatgpt.com/docs/dots/tasks-and-memory). Avoid running full maintenance concurrently; its process lock protects the shared task.
 
 ## Preview the static website locally
 

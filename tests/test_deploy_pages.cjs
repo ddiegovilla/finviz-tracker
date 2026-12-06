@@ -31,3 +31,19 @@ test('does not report a failed deployment as published', async () => {
   await assert.rejects(deploy(f), /deployment_content_failed/);
   assert.equal(f.outputs.page_url, undefined);
 });
+
+test('recovers transient Pages failure by republishing the same verified artifact', async () => {
+  const f = fixture(['deployment_failed', 'queued', 'succeed']);
+  await deploy(f);
+  const posts = f.requests.filter(r => r.route.startsWith('POST '));
+  assert.equal(posts.length, 2);
+  assert.ok(posts.every(r => r.data.artifact_id === 12345));
+  assert.equal(f.outputs.page_url, 'https://example.test/');
+});
+
+test('stops after three transient Pages failures without claiming success', async () => {
+  const f = fixture(['deployment_failed', 'deployment_lost', 'deployment_failed']);
+  await assert.rejects(deploy(f), /deployment_failed/);
+  assert.equal(f.requests.filter(r => r.route.startsWith('POST ')).length, 3);
+  assert.equal(f.outputs.page_url, undefined);
+});

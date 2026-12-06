@@ -10,14 +10,49 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from threading import Thread
 from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import requests
 
 
 ROOT = Path(__file__).resolve().parent.parent
 PYTHON = ROOT / ".venv/bin/python"
 OUTPUT = ROOT / "data/daily-health"
 SITE_URL = "https://ddiegovilla.github.io/finviz-tracker/"
+sys.path.insert(0, str(ROOT))
+from scripts.check_static_site import validate_published_scan
+
+
+def maintenance_needed(now=None):
+    now = now or datetime.now(ZoneInfo("America/Monterrey"))
+    # Yesterday's snapshot is expected before the daily collection time.
+    if now.hour < 7:
+        return False
+    try:
+        response = requests.get(SITE_URL + "site-data.json", params={"health": now.timestamp()},
+                                headers={"Cache-Control": "no-cache"}, timeout=30)
+        response.raise_for_status()
+        bundle = response.json()
+        validate_published_scan(bundle["overviews"][bundle["latest_date"]], now.date().isoformat())
+        return False
+    except (requests.RequestException, ValueError, KeyError, TypeError, AssertionError):
+        return True
+
+
+def verify_live(log):
+    # Pages/CDN updates and browser connections can fail transiently after deploy.
+    for attempt in range(3):
+        try:
+            command([PYTHON, "scripts/check_static_site.py", "--url", SITE_URL,
+                     "--require-current", "--output", OUTPUT / "published"], log)
+            return
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            if attempt == 2:
+                raise
+            time.sleep(15)
 
 
 def command(arguments, log, timeout=600):
@@ -66,13 +101,13 @@ def check(log, publish=False):
                   "--require-current", "--output", OUTPUT / "preview")
     if publish:
         command([PYTHON, "scripts/publish_local_scan.py", OUTPUT / "latest-scan.json"], log, timeout=1800)
-    command([PYTHON, "scripts/check_static_site.py", "--url", SITE_URL,
-             "--require-current", "--output", OUTPUT / "published"], log)
+    verify_live(log)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-only", action="store_true", help="Run checks without starting a repair agent")
+    parser.add_argument("--if-needed", action="store_true", help="Recover stale/failed daily data; otherwise verify the live browser only")
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with (OUTPUT / "maintenance.lock").open("w") as lock:
@@ -81,6 +116,23 @@ def main():
         except BlockingIOError:
             print("A daily maintenance run is already active.")
             return
+        if args.if_needed and not maintenance_needed():
+            now = datetime.now(ZoneInfo("America/Monterrey"))
+            if now.hour < 7:
+                print("Before the daily collection time; no recovery needed.", flush=True)
+                return
+            # A valid JSON bundle alone does not prove the app works in a browser.
+            with (OUTPUT / "monitor.log").open("w") as log:
+                try:
+                    verify_live(log)
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    print("Live browser check failed; starting full maintenance.", flush=True)
+                else:
+                    (OUTPUT / "monitor.json").write_text(json.dumps({
+                        "checked_at": now.isoformat(), "passed": True, "recovery_needed": False,
+                    }, indent=2) + "\n")
+                    print("Today's published scan and browser checks are healthy.", flush=True)
+                    return
         started = datetime.now().astimezone().isoformat()
         log_path = OUTPUT / "latest.log"
         report = {"started_at": started, "passed": False, "repair_attempted": False, "log": str(log_path)}

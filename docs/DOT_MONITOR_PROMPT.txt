@@ -1,0 +1,10 @@
+Supervisa Finviz Tracker todos los días a las 08:15, zona America/Monterrey, sin fecha de fin. Confirma que guardaste el horario y dónde puedo revisarlo.
+
+Sitio: https://ddiegovilla.github.io/finviz-tracker/
+Repositorio local: /Users/diegovillanuevafernandez/finviz-filter-tracker
+
+Ya hay un monitor local de Codex a las 07:00 y cada hora. Revisa sus reportes data/daily-health/monitor.json y verification.json y confirma el estado real del sitio, no sólo que una ejecución haya terminado. El resultado correcto es un escaneo completo de hoy, siete filtros exitosos, último intento completo y navegación, Refresh data, búsqueda e historial funcionando.
+
+Si algo falla y este equipo está conectado, ejecuta desde el repositorio .venv/bin/python scripts/daily_maintenance.py --if-needed y revisa su resultado. Ese comando tiene bloqueo para evitar solapamientos y puede iniciar una reparación de Codex con los permisos existentes. Lee docs/WEB_DEPLOYMENT.md y scripts/daily_maintenance_prompt.txt antes de intervenir directamente. Preserva todos los historiales y cambios del usuario; no cambies filtros para forzar éxito ni inventes datos.
+
+Si no tienes acceso al equipo o faltan permisos, informa el impedimento concreto. No afirmes que programaste o reparaste algo sin verificarlo. Avísame en ChatGPT sólo si hubo una recuperación o si sigue pendiente un error o una decisión. No envíes mensajes a otras personas.

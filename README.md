@@ -155,7 +155,7 @@ A ticker absent from a complete collected scan gets a genuine zero for that date
 
 ### Refreshing and daily updates
 
-**Scans are still manual.** The dashboard does not contact Finviz or launch scans. Run `python -m src.main` to collect a new snapshot. **Refresh data** rereads SQLite only. While the dashboard is open and idle, it checks saved results every 60 seconds; it defers updates during input, filter-menu use, or ticker-detail inspection to preserve focus. The Latest date option follows new collected dates; a specifically selected date stays selected.
+The hosted website collects daily scans with GitHub Actions and a local Codex recovery monitor. See [daily monitoring and recovery](docs/WEB_DEPLOYMENT.md). The development dashboard does not launch scans: run `python -m src.main` to collect a new snapshot. **Refresh data** reloads saved results (SQLite locally, the latest published bundle on the website). While the dashboard is open and idle, it checks saved results every 60 seconds; it defers updates during input, filter-menu use, or ticker-detail inspection to preserve focus. The Latest date option follows new collected dates; a specifically selected date stays selected.
 
 SQLite is the source of truth. `data/latest-scan.json` is only an optional export and can lag behind the database if a scan was run without `--output`. Every run has a new ID; same-day reruns and all previous dates remain intact. A newer failed attempt never replaces a complete snapshot for that date. Latest opens the newest date with saved complete or partial results, with a warning if newer attempts failed. Explicitly selecting a failed date still shows its unavailable status. No new history schema or migration is required.
 
@@ -233,13 +233,11 @@ Successful filters commit individually. Normal completion writes consolidated re
 
 ## Daily operation and next work
 
-Run one scan daily at your chosen time. No scheduler is installed automatically. Once ready, a local scheduler can invoke the absolute interpreter/module path from this repository, for example:
+For this deployment, the GitHub schedule and local monitor are configured for daily collection at 07:00 America/Monterrey, with hourly local health checks and bounded recovery. See [installation, requirements and reports](docs/WEB_DEPLOYMENT.md). A fresh clone does not install a LaunchAgent automatically. You can also collect manually:
 
 ```bash
 cd /Users/diegovillanuevafernandez/finviz-filter-tracker
 /Users/diegovillanuevafernandez/finviz-filter-tracker/.venv/bin/python -m src.main scan --output data/latest-scan.json
 ```
 
-The recommended macOS automation is a user LaunchAgent that invokes this existing command once daily. See [docs/DAILY_SCANS.md](docs/DAILY_SCANS.md) for the options, sleep/wake limitations, and configuration plan. **No scheduler has been installed or enabled.**
-
-Next steps are choosing a daily scan time, adding the LaunchAgent with bounded failure handling, and collecting several days of real observations. Then consider saved screener presets and comparison with the previous collected day. Avoid overlapping scans; keep the database backed up.
+The recovery LaunchAgent needs this Mac on and the user logged in. See [docs/DAILY_SCANS.md](docs/DAILY_SCANS.md) for other scheduling options and sleep/wake limitations. Avoid overlapping manual scans; keep the database backed up.

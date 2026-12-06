@@ -77,6 +77,13 @@ jobs:
       - name: Build static website
         run: python -m src.static_site --db web-data/finviz_history.db --output site
 
+      - name: Verify cloud-compatible API dashboard in Chromium
+        run: |
+          python -m src.web --db web-data/finviz_history.db --port 8765 > /tmp/finviz-api-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          python scripts/check_dashboard.py --url http://127.0.0.1:8765
+
       - name: Verify dashboard in browser before publication
         run: |
           python -m http.server 8766 --directory site > /tmp/finviz-preview.log 2>&1 &

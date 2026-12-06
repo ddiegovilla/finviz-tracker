@@ -44,7 +44,7 @@ Healthy hourly checks write `data/daily-health/monitor.json` and `monitor.log`; 
 
 ## Optional Dot supervision
 
-The local Codex monitor above is the installed repair mechanism. Dot is an optional coordinator; it is not configured by these scripts. A suggested recurring-task instruction is in `docs/DOT_MONITOR_PROMPT.txt`. Assign it in Dot with this computer connected, then confirm the saved schedule in Scheduled. See the official [Dot recurring-task documentation](https://learn.chatgpt.com/docs/dots/tasks-and-memory). Avoid running full maintenance concurrently; its process lock protects the shared task.
+The local Codex monitor remains installed until a cloud replacement is verified. For operation with the Mac off, follow [cloud setup and acceptance checks](CLOUD_SETUP.md). `docs/DOT_MONITOR_PROMPT.txt` now requests cloud-only operation at 07:00, 09:00, 11:00, 13:00 and 15:00 America/Monterrey. These files do not create a Dot schedule or prove Finviz is reachable from that cloud. Confirm a live cloud scan, publication and the saved schedule before disabling the local fallback.
 
 ## Preview the static website locally
 

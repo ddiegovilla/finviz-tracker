@@ -1,10 +1,24 @@
-Supervisa Finviz Tracker todos los días a las 08:15, zona America/Monterrey, sin fecha de fin. Confirma que guardaste el horario y dónde puedo revisarlo.
+Migra Finviz Tracker a tu computadora en la nube y a un entorno Codex Cloud llamado Finviz Tracker Cloud. No uses mi Mac para escanear, revisar, reparar ni publicar.
 
+Repositorio: https://github.com/ddiegovilla/finviz-tracker
 Sitio: https://ddiegovilla.github.io/finviz-tracker/
-Repositorio local: /Users/diegovillanuevafernandez/finviz-filter-tracker
+Lee docs/CLOUD_SETUP.md para preparar y validar el entorno. Confirma que tienes acceso a GitHub y al entorno publicado. Si falta una conexión, guíame para completarla; no copies credenciales de mi Mac.
 
-Ya hay un monitor local de Codex a las 07:00 y cada hora. Revisa sus reportes data/daily-health/monitor.json y verification.json y confirma el estado real del sitio, no sólo que una ejecución haya terminado. El resultado correcto es un escaneo completo de hoy, siete filtros exitosos, último intento completo y navegación, Refresh data, búsqueda e historial funcionando.
+Antes de afirmar que la migración funciona, ejecuta un escaneo real DESDE LA NUBE con siete filtros exitosos, publica y verifica la URL real. Finviz bloqueó anteriormente los runners de GitHub con HTTP 403: si tu nube también está bloqueada, informa el impedimento y no lo des por reparado. No eludas desafíos ni cambies filtros para forzar éxito.
 
-Si algo falla y este equipo está conectado, ejecuta desde el repositorio .venv/bin/python scripts/daily_maintenance.py --if-needed y revisa su resultado. Ese comando tiene bloqueo para evitar solapamientos y puede iniciar una reparación de Codex con los permisos existentes. Lee docs/WEB_DEPLOYMENT.md y scripts/daily_maintenance_prompt.txt antes de intervenir directamente. Preserva todos los historiales y cambios del usuario; no cambies filtros para forzar éxito ni inventes datos.
+Guarda revisiones diarias a las 07:00, 09:00, 11:00, 13:00 y 15:00, zona America/Monterrey, incluidos fines de semana y sin fecha de fin. Después de las 15:00 no inicies nuevas revisiones ni reparaciones hasta las 07:00 del día siguiente. Si una reparación no pudo terminar en la ventana, deja un reporte y retómala en la próxima revisión. Confirma los cinco horarios guardados y dónde revisarlos en Scheduled.
 
-Si no tienes acceso al equipo o faltan permisos, informa el impedimento concreto. No afirmes que programaste o reparaste algo sin verificarlo. Avísame en ChatGPT sólo si hubo una recuperación o si sigue pendiente un error o una decisión. No envíes mensajes a otras personas.
+En cada revisión, usa el entorno de nube y ejecuta:
+.venv/bin/python scripts/cloud_maintenance.py --if-needed --publish
+
+Si la app está sana, el comando sólo verifica el navegador. Si está desactualizada o fallida, ejecuta el escaneo, pruebas y publicación. La publicación necesita un checkout main limpio y dedicado; conserva y guarda primero cualquier arreglo o trabajo pendiente de la tarea. Usa una sola tarea de recuperación a la vez y espera si otra publicación está en curso.
+
+Si falla, lee data/cloud-health/latest.log, verification.json y data/daily-health/latest.log. Encarga a Codex la reparación en ese mismo entorno DE NUBE. Confirma la causa, aplica una corrección acotada, ejecuta pytest y las pruebas de Node, prueba el navegador, publica sólo tus cambios y vuelve a verificar el sitio. No invoques el Codex CLI autenticado en mi Mac. Usa skip_scan=true en publish-web.yml cuando ya hayas guardado un escaneo completo de hoy; no repitas un escaneo desde GitHub bloqueado por Finviz.
+
+Autorizo corregir y publicar lo necesario para esta app, dentro de los permisos existentes y de las revisiones de aprobación. Preserva todos los historiales SQLite y cambios ajenos. No inventes datos, envíes mensajes a otras personas ni hagas operaciones financieras.
+
+La app está sana si tiene un escaneo completo de hoy, siete filtros exitosos, último intento completo y Refresh data, búsqueda, ordenamiento e historial funcionando. Una ejecución terminada o un deployment exitoso por sí solos no prueban ese resultado.
+
+Avísame en ChatGPT sólo cuando hayas recuperado un fallo o siga pendiente una intervención. No prometas reparar cualquier caída externa. Si falta una conexión, permiso o fuente de datos accesible, explica exactamente qué falta.
+
+No desactives el monitor local local.finviz.daily-maintenance hasta confirmar el horario guardado y una recuperación completa desde la nube. No afirmes que lo desactivaste si no tienes acceso al equipo.

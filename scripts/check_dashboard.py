@@ -11,7 +11,8 @@ from playwright.sync_api import sync_playwright
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8765")
-    parser.add_argument("--chrome", default="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    parser.add_argument("--chrome", default=str(chrome) if chrome.exists() else None)
     parser.add_argument("--desktop-session", type=Path, help="Private session.json from a running desktop app")
     args = parser.parse_args()
     launch_url = args.url

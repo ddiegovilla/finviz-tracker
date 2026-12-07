@@ -1,6 +1,8 @@
 # Finviz Tracker in Dot's cloud environment
 
-Status: the repository contains cloud setup and maintenance commands. GitHub cloud access, a published environment, a successful cloud scan and the Dot schedule still need confirmation. Committing these files does not configure a hosted task.
+Status (2026-12-06): the user supplied successful cloud acquisition/publication results (scan 139, workflow 47719694185), a new-task browser verification, and Dot's confirmation of the saved daily schedule at 07:00, 09:00, 11:00, 13:00 and 15:00 America/Monterrey. [Review the saved schedule](https://chatgpt.com/scheduled/automation/6b15f9cf36a08191b508a3e44ba53281). The first scheduled run is due on December 7 at 07:00; that future execution has not yet been observed. The GitHub workflow remains manually dispatchable for publication; its independent daily schedule has been removed.
+
+The published environment provides `data/cloud-chromium/chromium`, a launcher using an instance-specific proxy CA trust store with certificate validation active. Both browser verifiers prefer this launcher when present, then macOS Chrome or managed Playwright Chromium. Keep the launcher's trust initialization in the cloud environment configuration; do not commit instance credentials or disable TLS verification.
 
 Code and shared SQLite history already live at https://github.com/ddiegovilla/finviz-tracker. Keep GitHub Pages as the website. Dot should coordinate checks and Codex repairs in the cloud rather than on the Mac.
 

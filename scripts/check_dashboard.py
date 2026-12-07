@@ -12,6 +12,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8765")
     chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    cloud_chrome = Path(__file__).resolve().parent.parent / "data/cloud-chromium/chromium"
+    if cloud_chrome.is_file():
+        chrome = cloud_chrome
     parser.add_argument("--chrome", default=str(chrome) if chrome.exists() else None)
     parser.add_argument("--desktop-session", type=Path, help="Private session.json from a running desktop app")
     args = parser.parse_args()

@@ -23,6 +23,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8766")
     chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    cloud_chrome = Path(__file__).resolve().parent.parent / "data/cloud-chromium/chromium"
+    if cloud_chrome.is_file():
+        chrome = cloud_chrome
     parser.add_argument("--chrome", default=str(chrome) if chrome.exists() else None)
     parser.add_argument("--require-current", action="store_true", help="Require today's complete scan and a successful latest attempt")
     parser.add_argument("--expected-run-id", type=int, help="Require the deployment to contain this scan")

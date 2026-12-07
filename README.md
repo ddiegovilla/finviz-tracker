@@ -155,7 +155,7 @@ A ticker absent from a complete collected scan gets a genuine zero for that date
 
 ### Refreshing and daily updates
 
-The hosted website collects daily scans with GitHub Actions and a local Codex recovery monitor. See [daily monitoring and recovery](docs/WEB_DEPLOYMENT.md). The development dashboard does not launch scans: run `python -m src.main` to collect a new snapshot. **Refresh data** reloads saved results (SQLite locally, the latest published bundle on the website). While the dashboard is open and idle, it checks saved results every 60 seconds; it defers updates during input, filter-menu use, or ticker-detail inspection to preserve focus. The Latest date option follows new collected dates; a specifically selected date stays selected.
+The hosted website collects daily scans with Dot and Codex Cloud; GitHub Actions publishes verified results on demand. See [daily monitoring and recovery](docs/WEB_DEPLOYMENT.md). The development dashboard does not launch scans: run `python -m src.main` to collect a new snapshot. **Refresh data** reloads saved results (SQLite locally, the latest published bundle on the website). While the dashboard is open and idle, it checks saved results every 60 seconds; it defers updates during input, filter-menu use, or ticker-detail inspection to preserve focus. The Latest date option follows new collected dates; a specifically selected date stays selected.
 
 SQLite is the source of truth. `data/latest-scan.json` is only an optional export and can lag behind the database if a scan was run without `--output`. Every run has a new ID; same-day reruns and all previous dates remain intact. A newer failed attempt never replaces a complete snapshot for that date. Latest opens the newest date with saved complete or partial results, with a warning if newer attempts failed. Explicitly selecting a failed date still shows its unavailable status. No new history schema or migration is required.
 
@@ -233,7 +233,7 @@ Successful filters commit individually. Normal completion writes consolidated re
 
 ## Daily operation and next work
 
-For this deployment, the GitHub schedule and local monitor are configured for daily collection at 07:00 America/Monterrey, with hourly local health checks and bounded recovery. See [installation, requirements and reports](docs/WEB_DEPLOYMENT.md). A fresh clone does not install a LaunchAgent automatically. You can also collect manually:
+For this deployment, Dot uses Finviz Tracker Cloud to check and recover the app daily at 07:00, 09:00, 11:00, 13:00 and 15:00 America/Monterrey. GitHub Actions publishes verified results on demand. See [configuration, evidence and reports](docs/CLOUD_SETUP.md). The old local and GitHub schedules are superseded. You can also collect manually:
 
 ```bash
 cd /Users/diegovillanuevafernandez/finviz-filter-tracker

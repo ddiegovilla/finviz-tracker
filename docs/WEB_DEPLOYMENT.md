@@ -1,6 +1,6 @@
 # Free web deployment with GitHub Pages
 
-The web version uses the same dashboard and scan logic as the desktop app. A scheduled GitHub Action runs the seven Finviz filters, stores the SQLite history in `web-data/finviz_history.db`, exports a browser-only data bundle, and publishes it to GitHub Pages. Visitors always receive the newest deployment; they do not install or update an app.
+The web version uses the same dashboard and scan logic as the desktop app. Dot coordinates collection and recovery in Codex Cloud. Verified observations are appended to `web-data/finviz_history.db`, and a manually dispatched GitHub Action exports the browser data bundle and publishes it to GitHub Pages. Visitors receive the newest deployment without reinstalling an app.
 
 ## One-time setup
 
@@ -9,7 +9,7 @@ The web version uses the same dashboard and scan logic as the desktop app. A sch
 3. Open **Actions → Scan and publish website → Run workflow** for the first scan and deployment.
 4. When the workflow finishes, its deployment step shows the public `github.io` address. Share that address with the other users.
 
-The included schedule runs every day at 7:00 AM in `America/Monterrey`. Edit `.github/workflows/publish-web.yml` if a different time is required. Scheduled jobs can start later than the exact requested minute when GitHub is busy.
+Dot now owns the daily checks at 07:00, 09:00, 11:00, 13:00 and 15:00 in `America/Monterrey`, using Finviz Tracker Cloud. The independent GitHub daily schedule has been removed to avoid duplicate or blocked scans. This workflow remains enabled for manual dispatch by cloud maintenance to publish verified history with `skip_scan=true`.
 
 ## Important behavior
 
@@ -44,7 +44,7 @@ Healthy hourly checks write `data/daily-health/monitor.json` and `monitor.log`; 
 
 ## Optional Dot supervision
 
-The local Codex monitor remains installed until a cloud replacement is verified. For operation with the Mac off, follow [cloud setup and acceptance checks](CLOUD_SETUP.md). `docs/DOT_MONITOR_PROMPT.txt` now requests cloud-only operation at 07:00, 09:00, 11:00, 13:00 and 15:00 America/Monterrey. These files do not create a Dot schedule or prove Finviz is reachable from that cloud. Confirm a live cloud scan, publication and the saved schedule before disabling the local fallback.
+Cloud acquisition, publication and a new-task browser check have now passed, and Dot reported the saved schedule. See [migration evidence and cloud configuration](CLOUD_SETUP.md). The local LaunchAgent is a legacy fallback and should stay disabled after this migration; its scripts and installer remain available for explicit manual recovery. Repository files alone do not create a Dot schedule.
 
 ## Preview the static website locally
 

@@ -45,15 +45,16 @@ def main():
         assert page.locator("#stock-rows tr").count() == min(50, len(stocks))
         page.screenshot(path=str(output / "screener-light.png"), full_page=True)
         page.locator('[data-group="sectors"] summary').click()
-        for sector in ("Technology", "Energy"):
+        sectors = sorted({stock["sector"] for stock in stocks if stock["sector"]})[:2]
+        for sector in sectors:
             page.get_by_role("checkbox", name=sector, exact=True).check()
         page.locator('[data-group="names"] summary').click()
         for name in ("Momentum", "Fortaleza"):
             page.get_by_role("checkbox", name=name, exact=True).check()
-        expected_all = [stock for stock in stocks if stock["sector"] in ("Technology", "Energy") and all(name in stock["matched_filters"] for name in ("Momentum", "Fortaleza"))]
+        expected_all = [stock for stock in stocks if stock["sector"] in sectors and all(name in stock["matched_filters"] for name in ("Momentum", "Fortaleza"))]
         assert page.locator("#result-count strong").inner_text() == str(len(expected_all))
         page.locator('input[name="filter-mode"][value="any"]').check()
-        expected_any = [stock for stock in stocks if stock["sector"] in ("Technology", "Energy") and any(name in stock["matched_filters"] for name in ("Momentum", "Fortaleza"))]
+        expected_any = [stock for stock in stocks if stock["sector"] in sectors and any(name in stock["matched_filters"] for name in ("Momentum", "Fortaleza"))]
         assert page.locator("#result-count strong").inner_text() == str(len(expected_any))
         page.locator('input[name="filter-mode"][value="all"]').check()
         page.locator("#screener-title").click()
